@@ -1,0 +1,54 @@
+{
+  "source": "https://data.ny.gov/resource/d6yy-54nr.csv",
+  "first_draw": "2015-10-07",
+  "last_draw": "2026-12-21",
+  "all_current_matrix_drawings": 1449,
+  "drawings_2026": 152,
+  "monte_carlo_simulations": 10000,
+  "white_top_five_2026": [
+    {
+      "number": 3,
+      "appearances": 17
+    },
+    {
+      "number": 56,
+      "appearances": 17
+    },
+    {
+      "number": 58,
+      "appearances": 17
+    },
+    {
+      "number": 64,
+      "appearances": 17
+    },
+    {
+      "number": 42,
+      "appearances": 16
+    }
+  ],
+  "red_top_five_2026": [
+    {
+      "number": 14,
+      "appearances": 10
+    },
+    {
+      "number": 23,
+      "appearances": 10
+    },
+    {
+      "number": 2,
+      "appearances": 8
+    },
+    {
+      "number": 3,
+      "appearances": 8
+    },
+    {
+      "number": 5,
+      "appearances": 8
+    }
+  ],
+  "methodology": "2025 validation; models refit through 2025; 2026 chronological holdout",
+  "caveat": "No statistically sound result guarantees future lottery prediction."
+}

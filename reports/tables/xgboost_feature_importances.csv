@@ -1,0 +1,17 @@
+kind,feature,importance
+white,last_10_rate,0.15077646
+white,cumulative_rate,0.14288169
+white,draws_since_seen,0.13760944
+white,last_100_rate,0.13287053
+white,candidate_number,0.1198388
+white,draw_weekday,0.11775819
+white,last_30_rate,0.103448085
+white,in_previous_draw,0.09481684
+red,candidate_number,0.13685113
+red,draw_weekday,0.13092317
+red,last_30_rate,0.12892455
+red,draws_since_seen,0.12777069
+red,cumulative_rate,0.1276198
+red,last_100_rate,0.12727039
+red,last_10_rate,0.1206742
+red,in_previous_draw,0.099966116
