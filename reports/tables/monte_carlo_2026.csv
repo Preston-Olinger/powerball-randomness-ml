@@ -1,0 +1,4 @@
+metric,actual_2026,fair_simulation_mean,upper_tail_p,simulation_count
+highest_white_frequency,17.0,19.3097,0.9853014698530147,10000
+highest_red_frequency,10.0,11.1194,0.9025097490250975,10000
+average_consecutive_white_overlap,0.3973509933774834,0.3623562913907284,0.23987601239876014,10000
