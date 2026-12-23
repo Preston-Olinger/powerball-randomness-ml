@@ -1,0 +1,54 @@
+name: XGBoost forward-ticket demonstration
+
+on:
+  push:
+    branches:
+      - main
+      - feature/xgboost-forward-ticket
+    paths:
+      - "src/forecast.py"
+      - "src/data.py"
+      - "src/models.py"
+      - "tests/test_forecast.py"
+      - ".github/workflows/forward-forecast.yml"
+      - "requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  forward-forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+      - name: Configure Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check that historical tests still pass
+        run: python -m pytest -q
+      - name: Train on completed drawings and forecast next
+        run: python -m src.forecast
+      - name: Upload forward prediction and presentation assets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xgboost-forward-ticket
+          path: forecast/
+          if-no-files-found: warn
+      - name: Commit the model snapshot and figures
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forecast/data/ forecast/tables/ forecast/figures/ forecast/summary.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Generate forward XGBoost demonstration ticket"
+            git push
+          fi

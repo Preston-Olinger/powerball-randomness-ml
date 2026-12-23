@@ -71,6 +71,18 @@ reports/{tables,figures}      Generated outputs
 
 The GitHub Actions workflow runs tests, downloads source data, trains the models and stores plots / scores as artifacts and commits them back to the branch. The pipeline fails rather than pretending an incomplete 2026 source is complete.
 
+## Separate forward-looking XGBoost demonstration
+
+The historical EDA / Monte Carlo / backtesting pipeline above is **kept separate** from the prospective ticket demonstration. The new pipeline refits the fixed XGBoost model on all completed published drawings and ranks every candidate for the next scheduled drawing:
+
+```bash
+python -m src.forecast
+```
+
+For a frozen archival replay use `python -m src.forecast --offline --allow-stale`. The output includes ranked white/red candidate CSVs, a presentation-ready ticket comparison graphic, and an exact training data snapshot in `forecast/`.
+
+See **[Forward XGBoost pipeline instructions](forecast/README.md)** for the model assumptions, timestamps, refresh behavior, and interpretation.
+
 ## Additional research (not part of v1)
 
 Compare older versus recent training periods; add change-point detection only if motivated by independent equipment/ball-set metadata. Avoid large neural networks and extensive model shopping on a tiny dataset.

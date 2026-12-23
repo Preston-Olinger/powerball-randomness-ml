@@ -12,7 +12,7 @@ CUTOFF = pd.Timestamp("2026-12-21")
 COLUMNS = ["draw_date", "white_ball_1", "white_ball_2", "white_ball_3",
            "white_ball_4", "white_ball_5", "powerball"]
 
-def fetch_official_results(timeout: int = 90) -> pd.DataFrame:
+def fetch_official_results(timeout: int = 90, *, cutoff: pd.Timestamp | None = CUTOFF) -> pd.DataFrame:
     """Download ALL rows, not the Socrata default of 1,000."""
     response = requests.get(
         DATA_URL, params={"$limit": 10000, "$order": "draw_date ASC"},
@@ -20,16 +20,18 @@ def fetch_official_results(timeout: int = 90) -> pd.DataFrame:
         timeout=timeout,
     )
     response.raise_for_status()
-    return parse_official_csv(io.StringIO(response.text))
+    return parse_official_csv(io.StringIO(response.text), cutoff=cutoff)
 
-def parse_official_csv(source) -> pd.DataFrame:
+def parse_official_csv(source, *, cutoff: pd.Timestamp | None = CUTOFF) -> pd.DataFrame:
     raw = pd.read_csv(source)
     raw.columns = [str(col).strip().lower().replace(" ", "_") for col in raw.columns]
     required = {"draw_date", "winning_numbers"}
     if not required.issubset(raw.columns):
         raise ValueError(f"Official data missing columns: {required - set(raw.columns)}")
     dates = pd.to_datetime(raw["draw_date"], errors="raise").dt.normalize()
-    mask = dates.between(START, CUTOFF)
+    mask = dates >= START
+    if cutoff is not None:
+        mask &= dates <= cutoff
     raw, dates = raw.loc[mask], dates.loc[mask]
     rows = []
     for date, numbers in zip(dates, raw["winning_numbers"]):
@@ -40,10 +42,11 @@ def parse_official_csv(source) -> pd.DataFrame:
         rows.append([date, *sorted(values[:5]), values[5]])
     result = pd.DataFrame(rows, columns=COLUMNS)
     result = result.sort_values("draw_date").reset_index(drop=True)
-    validate_draws(result)
+    validate_draws(result, cutoff=cutoff)
     return result
 
-def validate_draws(df: pd.DataFrame, *, require_complete_2026: bool = False) -> None:
+def validate_draws(df: pd.DataFrame, *, require_complete_2026: bool = False,
+                   cutoff: pd.Timestamp | None = CUTOFF) -> None:
     if list(df.columns) != COLUMNS:
         raise ValueError("Unexpected schema")
     if df.empty or df.draw_date.duplicated().any() or df.isna().any().any():
@@ -51,7 +54,7 @@ def validate_draws(df: pd.DataFrame, *, require_complete_2026: bool = False) -> 
     dates = pd.to_datetime(df.draw_date)
     if not dates.is_monotonic_increasing:
         raise ValueError("Drawings not in chronological order")
-    if (dates < START).any() or (dates > CUTOFF).any():
+    if (dates < START).any() or (cutoff is not None and (dates > cutoff).any()):
         raise ValueError("Drawing outside current game matrix / analysis cutoff")
     white = df[COLUMNS[1:6]].to_numpy(dtype=int)
     red = df["powerball"].to_numpy(dtype=int)
@@ -80,8 +83,8 @@ def save_datasets(df: pd.DataFrame, raw_path: Path, year_path: Path) -> None:
     as_text.to_csv(raw_path, index=False)
     as_text.loc[as_text.draw_date.str.startswith("2026-")].to_csv(year_path, index=False)
 
-def load_saved(path: Path) -> pd.DataFrame:
+def load_saved(path: Path, *, cutoff: pd.Timestamp | None = CUTOFF) -> pd.DataFrame:
     df = pd.read_csv(path, parse_dates=["draw_date"])
     df = df[COLUMNS].sort_values("draw_date").reset_index(drop=True)
-    validate_draws(df)
+    validate_draws(df, cutoff=cutoff)
     return df
