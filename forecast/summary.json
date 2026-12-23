@@ -1,0 +1,36 @@
+{
+  "dataset_source": "https://data.ny.gov/resource/d6yy-54nr.csv",
+  "local_run_date_new_york": "2026-12-23",
+  "latest_published_result_date": "2026-12-21",
+  "forecast_target_draw_date": "2026-12-23",
+  "historical_draws_trained_on": 1449,
+  "training_rows_per_candidate_start_after": 100,
+  "model": "XGBClassifier binary logistic, fixed hyperparameters from src/models.py",
+  "probability_note": "Heuristically mass-normalized XGBoost scores, NOT empirically calibrated probabilities.",
+  "data_freshness": "target is today or later",
+  "tickets": [
+    {
+      "method": "XGBoost next-draw ranking",
+      "white_1": 20,
+      "white_2": 37,
+      "white_3": 44,
+      "white_4": 62,
+      "white_5": 63,
+      "red_powerball": 3,
+      "selection_logic": "Top five white-ball model scores, top red score; refit on completed drawings"
+    },
+    {
+      "method": "2026 frequency baseline (through Dec 21)",
+      "white_1": 3,
+      "white_2": 42,
+      "white_3": 56,
+      "white_4": 58,
+      "white_5": 64,
+      "red_powerball": 14,
+      "selection_logic": "2026 appearance counts; lower ball breaks ties"
+    }
+  ],
+  "white_probability_total": 5.000000476837158,
+  "red_probability_total": 1.0,
+  "warning": "Out-of-sample XGBoost performance did not establish an advantage over fair random."
+}
